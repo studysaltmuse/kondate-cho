@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>献立帖 — Kondate Cho</title>
+<meta name="description" content="1週間の夕食献立を自動で編み、買い物リストまで出す帖。固定・引き直し・自作レシピ・作った記録つき。">
+<meta name="theme-color" content="#faf5ea">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='38' fill='%23faf5ea' stroke='%23b84a26' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='20' fill='none' stroke='%232f4f3e' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#faf5ea; --paper2:#f3ead7; --ink:#2a241b; --muted:#6b5f4c;
+  --persimmon:#b84a26; --persimmon-d:#96401f; --green:#2f4f3e; --mustard:#c08a1e;
+  --line:#ddd0b8; --card:#fffdf7; --ok:#2f6b45;
+  --shadow:0 1px 2px rgba(42,36,27,.06),0 10px 28px rgba(42,36,27,.09);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 31px,rgba(184,74,38,.045) 31px 32px),
+    var(--paper);
+  color:var(--ink); line-height:1.55; font-size:16px;
+}
+.wrap{width:min(1060px,100%);margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;border-bottom:3px double var(--persimmon);padding-bottom:14px}
+h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:clamp(30px,6vw,44px);margin:0;letter-spacing:.14em;font-weight:700}
+h1 .en{display:block;font-size:12px;letter-spacing:.34em;color:var(--muted);font-family:inherit;margin-top:2px}
+.lede{margin:6px 0 0;color:var(--muted);max-width:34em}
+.rank{text-align:center;border:2px solid var(--persimmon);color:var(--persimmon-d);border-radius:8px;padding:8px 14px;transform:rotate(-2deg);background:rgba(255,253,247,.7)}
+.rank b{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:20px;display:block;letter-spacing:.1em}
+.rank span{font-size:12px;font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;transition:transform .12s ease,background-color .12s ease}
+button:hover{background:var(--paper2)}
+button:active{transform:scale(.97)}
+button.primary{background:var(--persimmon);border-color:var(--persimmon-d);color:#fff8ef}
+button.primary:hover{background:var(--persimmon-d)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+label.serv{display:flex;gap:8px;align-items:center;font-weight:700}
+select,input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 10px}
+.stats{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:18px;align-items:start}
+@media(max-width:840px){.layout{grid-template-columns:1fr}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px}
+.day.today{border-color:var(--persimmon);box-shadow:0 0 0 2px rgba(184,74,38,.25),var(--shadow)}
+.day.cooked{background:linear-gradient(0deg,rgba(47,107,69,.06),rgba(47,107,69,.06)),var(--card)}
+.dow{text-align:center;border-right:1px dashed var(--line);padding-right:10px}
+.dow b{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:26px;display:block;line-height:1.15}
+.dow span{font-size:11px;color:var(--muted);letter-spacing:.2em}
+.day.today .dow b{color:var(--persimmon)}
+.dish{font-size:20px;font-weight:800;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);background:var(--paper)}
+.tag.genre{color:var(--green);border-color:#b9cdbd}
+.ing{color:var(--muted);font-size:14px;margin:0 0 10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions button{min-height:44px;padding:7px 12px;font-size:14px}
+.actions button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#f2f7f0}
+.actions button.fav[aria-pressed=true]{background:var(--mustard);border-color:var(--mustard);color:#fffaf0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:20px;margin:0 0 4px;letter-spacing:.08em}
+.panel p.note{color:var(--muted);font-size:13px;margin:0 0 10px}
+.shop-group{margin:10px 0}
+.shop-group h3{font-size:13px;letter-spacing:.18em;color:var(--persimmon-d);margin:0 0 4px}
+.shop-item{display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px dotted var(--line);cursor:pointer;min-height:40px}
+.shop-item input{width:20px;height:20px;accent-color:var(--green);flex:none}
+.shop-item.done span{text-decoration:line-through;color:var(--muted)}
+.shop-item em{margin-left:auto;font-style:normal;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center}
+form.add{display:grid;gap:8px}
+form.add .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:480px){form.add .row{grid-template-columns:1fr}.day{grid-template-columns:44px minmax(0,1fr)}}
+.history{list-style:none;margin:0;padding:0}
+.history li{padding:8px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.history b{font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:var(--ink);color:#faf5ea;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:92vw;text-align:center;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>献立帖<span class="en">KONDATE CHO</span></h1>
+    <p class="lede">「今夜なに作ろう」を1週間分まとめて編む帖。ジャンルと主菜が偏らないよう組み立て、買い物リストまで出します。気に入った日は固定、気分じゃない日は引き直し。</p>
+  </div>
+  <div class="rank" aria-label="現在の位"><span>献立の位</span><b id="rankName">見習い</b><span id="rankSub">作った 0 食</span></div>
+</header>
+
+<div class="controls">
+  <button class="primary" id="regen" type="button">1週間を編み直す</button>
+  <label class="serv">人数
+    <select id="servings" aria-label="人数">
+      <option value="1">1人</option><option value="2" selected>2人</option>
+      <option value="3">3人</option><option value="4">4人</option>
+    </select>
+  </label>
+  <button id="copyWeek" type="button">献立をコピー</button>
+  <button id="saveWeek" type="button">この週を帖に綴じる</button>
+  <span class="stats" id="stats" role="status"></span>
+</div>
+
+<div class="layout">
+  <main id="week" aria-label="1週間の献立"></main>
+  <aside>
+    <section class="panel" aria-labelledby="shopH">
+      <h2 id="shopH">買い物リスト</h2>
+      <p class="note">7日分の材料をまとめたもの。買ったらチェック。数字は使う日数です。</p>
+      <div id="shop"></div>
+      <button id="copyShop" type="button" style="margin-top:12px">買い物リストをコピー</button>
+    </section>
+    <section class="panel" aria-labelledby="addH">
+      <h2 id="addH">わが家の定番を足す</h2>
+      <p class="note">足した料理は次回の編成から候補に入ります。</p>
+      <form class="add" id="addForm">
+        <input type="text" id="addName" placeholder="料理名（例：母の肉じゃが）" maxlength="30" required>
+        <div class="row">
+          <select id="addGenre" aria-label="ジャンル">
+            <option>和</option><option>洋</option><option>中</option><option>麺</option><option>鍋</option><option>丼</option>
+          </select>
+          <input type="number" id="addMin" min="5" max="180" value="30" aria-label="調理時間（分）">
+        </div>
+        <input type="text" id="addIng" placeholder="材料を「、」区切りで（例：牛肉、じゃがいも、玉ねぎ）" maxlength="120">
+        <button class="primary" type="submit">定番に加える</button>
+      </form>
+      <p class="note" id="customCount" style="margin-top:10px"></p>
+    </section>
+    <section class="panel" aria-labelledby="histH">
+      <h2 id="histH">綴じた週</h2>
+      <div id="history"></div>
+    </section>
+  </aside>
+</div>
+<footer>献立帖 — Museの工房。データはこのブラウザの中だけに保存されます。</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* 材料は [名前, 売り場] 。売り場: 肉魚 / 野菜 / 卵乳 / 乾物調味 / 主食 */
+const DISHES=[
+["鶏の照り焼き","和","肉",20,[["鶏もも肉","肉魚"],["醤油","乾物調味"],["みりん","乾物調味"],["キャベツ","野菜"]]],
+["鮭の塩焼きと味噌汁","和","魚",20,[["鮭の切り身","肉魚"],["豆腐","卵乳"],["わかめ","乾物調味"],["味噌","乾物調味"]]],
+["肉じゃが","和","肉",40,[["牛肉","肉魚"],["じゃがいも","野菜"],["玉ねぎ","野菜"],["にんじん","野菜"],["糸こんにゃく","乾物調味"]]],
+["さばの味噌煮","和","魚",25,[["さば","肉魚"],["味噌","乾物調味"],["生姜","野菜"],["長ねぎ","野菜"]]],
+["豚の生姜焼き","和","肉",20,[["豚ロース","肉魚"],["玉ねぎ","野菜"],["生姜","野菜"],["キャベツ","野菜"]]],
+["麻婆豆腐","中","肉",20,[["豚ひき肉","肉魚"],["豆腐","卵乳"],["長ねぎ","野菜"],["豆板醤","乾物調味"]]],
+["餃子","中","肉",45,[["豚ひき肉","肉魚"],["キャベツ","野菜"],["ニラ","野菜"],["餃子の皮","主食"]]],
+["回鍋肉","中","肉",20,[["豚バラ肉","肉魚"],["キャベツ","野菜"],["ピーマン","野菜"],["甜麺醤","乾物調味"]]],
+["海老チリ","中","魚",25,[["むき海老","肉魚"],["卵","卵乳"],["長ねぎ","野菜"],["ケチャップ","乾物調味"]]],
+["八宝菜","中","肉",25,[["豚肉","肉魚"],["白菜","野菜"],["にんじん","野菜"],["うずらの卵","卵乳"],["きくらげ","乾物調味"]]],
+["ハンバーグ","洋","肉",35,[["合いびき肉","肉魚"],["玉ねぎ","野菜"],["卵","卵乳"],["パン粉","乾物調味"],["ブロッコリー","野菜"]]],
+["チキンカレー","洋","肉",40,[["鶏もも肉","肉魚"],["玉ねぎ","野菜"],["じゃがいも","野菜"],["にんじん","野菜"],["カレールー","乾物調味"]]],
+["グラタン","洋","肉",45,[["鶏肉","肉魚"],["マカロニ","主食"],["牛乳","卵乳"],["チーズ","卵乳"],["玉ねぎ","野菜"]]],
+["オムライス","洋","卵豆腐",25,[["卵","卵乳"],["鶏肉","肉魚"],["玉ねぎ","野菜"],["ケチャップ","乾物調味"],["米","主食"]]],
+["ロールキャベツ","洋","肉",50,[["合いびき肉","肉魚"],["キャベツ","野菜"],["玉ねぎ","野菜"],["トマト缶","乾物調味"]]],
+["鮭のムニエル","洋","魚",20,[["鮭の切り身","肉魚"],["小麦粉","乾物調味"],["バター","卵乳"],["レモン","野菜"]]],
+["ナポリタン","麺","肉",20,[["スパゲッティ","主食"],["ウインナー","肉魚"],["ピーマン","野菜"],["玉ねぎ","野菜"],["ケチャップ","乾物調味"]]],
+["焼きうどん","麺","肉",15,[["うどん","主食"],["豚バラ肉","肉魚"],["キャベツ","野菜"],["にんじん","野菜"]]],
+["味噌ラーメン","麺","肉",20,[["中華麺","主食"],["豚ひき肉","肉魚"],["もやし","野菜"],["コーン","野菜"],["味噌","乾物調味"]]],
+["たらこパスタ","麺","魚",15,[["スパゲッティ","主食"],["たらこ","肉魚"],["バター","卵乳"],["大葉","野菜"],["のり","乾物調味"]]],
+["冷やし中華","麺","卵豆腐",20,[["中華麺","主食"],["卵","卵乳"],["きゅうり","野菜"],["ハム","肉魚"],["トマト","野菜"]]],
+["寄せ鍋","鍋","魚",30,[["たら","肉魚"],["白菜","野菜"],["長ねぎ","野菜"],["豆腐","卵乳"],["しめじ","野菜"]]],
+["キムチ鍋","鍋","肉",30,[["豚バラ肉","肉魚"],["キムチ","野菜"],["白菜","野菜"],["豆腐","卵乳"],["ニラ","野菜"]]],
+["すき焼き","鍋","肉",30,[["牛肉","肉魚"],["長ねぎ","野菜"],["白菜","野菜"],["豆腐","卵乳"],["卵","卵乳"]]],
+["豆乳鍋","鍋","肉",30,[["鶏肉","肉魚"],["白菜","野菜"],["にんじん","野菜"],["豆乳","卵乳"],["しめじ","野菜"]]],
+["親子丼","丼","肉",20,[["鶏もも肉","肉魚"],["卵","卵乳"],["玉ねぎ","野菜"],["米","主食"]]],
+["牛丼","丼","肉",20,[["牛肉","肉魚"],["玉ねぎ","野菜"],["紅生姜","野菜"],["米","主食"]]],
+["海鮮丼","丼","魚",15,[["刺身盛り合わせ","肉魚"],["大葉","野菜"],["米","主食"],["わさび","乾物調味"]]],
+["カツ丼","丼","肉",30,[["豚ロース","肉魚"],["卵","卵乳"],["玉ねぎ","野菜"],["パン粉","乾物調味"],["米","主食"]]],
+["三色丼","丼","卵豆腐",20,[["鶏ひき肉","肉魚"],["卵","卵乳"],["ほうれん草","野菜"],["米","主食"]]],
+["豆腐ハンバーグ","和","卵豆腐",30,[["豆腐","卵乳"],["鶏ひき肉","肉魚"],["大葉","野菜"],["大根","野菜"]]],
+["野菜炒めと餃子スープ","中","野菜",20,[["キャベツ","野菜"],["もやし","野菜"],["にんじん","野菜"],["冷凍餃子","肉魚"]]],
+["筑前煮","和","肉",45,[["鶏肉","肉魚"],["れんこん","野菜"],["ごぼう","野菜"],["にんじん","野菜"],["こんにゃく","乾物調味"]]],
+["ぶり大根","和","魚",40,[["ぶり","肉魚"],["大根","野菜"],["生姜","野菜"],["醤油","乾物調味"]]],
+["ミネストローネとパン","洋","野菜",30,[["トマト缶","乾物調味"],["玉ねぎ","野菜"],["じゃがいも","野菜"],["ベーコン","肉魚"],["パン","主食"]]],
+["チャーハンと中華スープ","中","卵豆腐",20,[["米","主食"],["卵","卵乳"],["長ねぎ","野菜"],["焼豚","肉魚"],["わかめ","乾物調味"]]],
+].map(([name,genre,main,min,ing],i)=>({id:"d"+i,name,genre,main,min,ing}));
+
+const DAYS=["月","火","水","木","金","土","日"];
+const RANKS=[[0,"見習い"],[7,"台所番"],[21,"献立上手"],[49,"段取り名人"],[105,"献立帖の主"]]; 
+const KEY="kondate-cho-v1";
+const $=id=>document.getElementById(id);
+let toastTimer=0;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
+
+function validState(s){
+  return s&&typeof s==="object"&&Array.isArray(s.week)&&s.week.length===7&&
+    s.week.every(d=>d&&typeof d.id==="string")&&
+    Array.isArray(s.custom)&&Array.isArray(s.history)&&Array.isArray(s.favs)&&
+    typeof s.cookedTotal==="number"&&typeof s.servings==="number";
+}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(validState(s))return s;}catch(e){}
+  return null;
+}
+let state=load()||{week:[],custom:[],history:[],favs:[],cookedTotal:0,servings:2,bought:[]};
+if(!Array.isArray(state.bought))state.bought=[];
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}
+  catch(e){toast("保存できませんでした（ブラウザの空き容量を確認してください）");}
+}
+function pool(){return DISHES.concat(state.custom);}
+function dishById(id){return pool().find(d=>d.id===id)||DISHES[0];}
+
+/* 偏りを避けて1週間を編む: 同ジャンル連続なし、同じ料理なし、主菜は各3回まで */
+function composeWeek(fixed){
+  const all=pool();
+  for(let attempt=0;attempt<300;attempt++){
+    const week=[];const used=new Set();const mainCount={};
+    let ok=true;
+    for(let i=0;i<7;i++){
+      if(fixed&&fixed[i]){week.push(fixed[i]);used.add(fixed[i]);const m=dishById(fixed[i]).main;mainCount[m]=(mainCount[m]||0)+1;continue;}
+      const prev=i>0?dishById(week[i-1]):null;
+      const nextFixed=fixed&&fixed[i+1]?dishById(fixed[i+1]):null;
+      const cand=all.filter(d=>!used.has(d.id)&&(!prev||d.genre!==prev.genre)&&(!nextFixed||d.genre!==nextFixed.genre)&&(mainCount[d.main]||0)<3);
+      if(!cand.length){ok=false;break;}
+      const pick=cand[Math.floor(Math.random()*cand.length)];
+      week.push(pick.id);used.add(pick.id);mainCount[pick.main]=(mainCount[pick.main]||0)+1;
+    }
+    if(ok)return week;
+  }
+  return DISHES.slice(0,7).map(d=>d.id);
+}
+function rerollDay(i){
+  const prev=i>0?dishById(state.week[i-1].id):null;
+  const next=i<6?dishById(state.week[i+1].id):null;
+  const used=new Set(state.week.map(d=>d.id));
+  const cand=pool().filter(d=>!used.has(d.id)&&(!prev||d.genre!==prev.genre)&&(!next||d.genre!==next.genre));
+  if(!cand.length){toast("引き直せる料理が残っていません");return;}
+  state.week[i]={id:cand[Math.floor(Math.random()*cand.length)].id,locked:false,cooked:false};
+  state.bought=[];save();render();
+}
+function ensureWeek(){
+  if(state.week.length!==7||state.week.some(d=>!pool().some(p=>p.id===d.id))){
+    state.week=composeWeek(null).map(id=>({id,locked:false,cooked:false}));
+    save();
+  }
+}
+function shoppingList(){
+  const map=new Map();
+  for(const day of state.week){
+    for(const [name,cat] of dishById(day.id).ing){
+      const cur=map.get(name)||{name,cat,days:0};
+      cur.days++;map.set(name,cur);
+    }
+  }
+  const order=["肉魚","野菜","卵乳","主食","乾物調味"];
+  return order.map(cat=>({cat,items:[...map.values()].filter(x=>x.cat===cat).sort((a,b)=>a.name.localeCompare(b.name,"ja"))}))
+              .filter(g=>g.items.length);
+}
+function rankOf(n){let r=RANKS[0][1];for(const [need,name] of RANKS)if(n>=need)r=name;return r;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function render(){
+  ensureWeek();
+  $("servings").value=String(state.servings);
+  $("rankName").textContent=rankOf(state.cookedTotal);
+  $("rankSub").textContent="作った "+state.cookedTotal+" 食";
+  const totalMin=state.week.reduce((a,d)=>a+dishById(d.id).min,0);
+  const cooked=state.week.filter(d=>d.cooked).length;
+  $("stats").textContent="今週の調理時間 合計約"+totalMin+"分 ／ 作った "+cooked+" / 7 日";
+  const todayIdx=(new Date().getDay()+6)%7;
+  $("week").innerHTML=state.week.map((day,i)=>{
+    const d=dishById(day.id);const fav=state.favs.includes(d.id);
+    return '<article class="day'+(i===todayIdx?" today":"")+(day.cooked?" cooked":"")+'">'+
+      '<div class="dow"><b>'+DAYS[i]+'</b><span>'+(i===todayIdx?"今日":"曜日")+'</span></div>'+
+      '<div><h3 class="dish">'+esc(d.name)+'</h3>'+
+      '<div class="meta"><span class="tag genre">'+esc(d.genre)+'</span><span class="tag">主菜：'+esc(d.main)+'</span><span class="tag">約'+d.min+'分</span>'+(day.cooked?'<span class="tag" style="color:var(--ok)">作った ✓</span>':"")+'</div>'+
+      '<p class="ing">'+d.ing.map(x=>esc(x[0])).join("、")+'</p>'+
+      '<div class="actions">'+
+      '<button type="button" data-act="reroll" data-i="'+i+'" '+(day.locked?"disabled":"")+'>引き直す</button>'+
+      '<button type="button" data-act="lock" data-i="'+i+'" aria-pressed="'+!!day.locked+'">'+(day.locked?"固定中":"固定する")+'</button>'+
+      '<button type="button" class="fav" data-act="fav" data-i="'+i+'" aria-pressed="'+fav+'">'+(fav?"★ 定番":"☆ 定番")+'</button>'+
+      '<button type="button" data-act="cooked" data-i="'+i+'" aria-pressed="'+!!day.cooked+'">'+(day.cooked?"作った ✓":"作った")+'</button>'+
+      '</div></div></article>';
+  }).join("");
+  const groups=shoppingList();
+  $("shop").innerHTML=groups.length?groups.map(g=>
+    '<div class="shop-group"><h3>'+g.cat+'</h3>'+g.items.map(it=>{
+      const done=state.bought.includes(it.name);
+      return '<label class="shop-item'+(done?" done":"")+'"><input type="checkbox" data-buy="'+esc(it.name)+'"'+(done?" checked":"")+'><span>'+esc(it.name)+'</span><em>'+it.days+'日分</em></label>';
+    }).join("")+"</div>").join(""):'<div class="empty">材料がありません</div>';
+  $("customCount").textContent=state.custom.length?("自作の定番 "+state.custom.length+" 品が候補に入っています。"):"まだ自作の定番はありません。";
+  $("history").innerHTML=state.history.length?
+    '<ul class="history">'+state.history.slice(0,8).map(h=>"<li><b>"+esc(h.date)+"</b> "+esc(h.names.join("／"))+"</li>").join("")+"</ul>"
+    :'<div class="empty">まだ綴じた週はありません。<br>気に入った週を綴じて残しましょう。</div>';
+}
+$("week").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-act]");if(!btn)return;
+  const i=+btn.dataset.i,act=btn.dataset.act,day=state.week[i];
+  if(act==="reroll")rerollDay(i);
+  else if(act==="lock"){day.locked=!day.locked;save();render();}
+  else if(act==="fav"){
+    const id=day.id;
+    state.favs=state.favs.includes(id)?state.favs.filter(x=>x!==id):state.favs.concat(id);
+    save();render();toast(state.favs.includes(id)?"定番に加えました":"定番から外しました");
+  }
+  else if(act==="cooked"){
+    day.cooked=!day.cooked;
+    state.cookedTotal=Math.max(0,state.cookedTotal+(day.cooked?1:-1));
+    save();render();
+    if(day.cooked)toast("おつかれさま。位は「"+rankOf(state.cookedTotal)+"」です");
+  }
+});
+$("shop").addEventListener("change",e=>{
+  const name=e.target.dataset&&e.target.dataset.buy;if(!name)return;
+  state.bought=e.target.checked?state.bought.concat(name):state.bought.filter(x=>x!==name);
+  save();render();
+});
+$("regen").addEventListener("click",()=>{
+  const fixed=state.week.map(d=>d.locked?d.id:null);
+  const ids=composeWeek(fixed);
+  state.week=ids.map((id,i)=>({id,locked:!!fixed[i],cooked:fixed[i]?state.week[i].cooked:false}));
+  state.bought=[];save();render();toast("新しい1週間を編みました");
+});
+$("servings").addEventListener("change",e=>{state.servings=+e.target.value;save();});
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg);}
+  catch(e){toast("コピーできませんでした");}
+}
+$("copyWeek").addEventListener("click",()=>{
+  const lines=["今週の献立（"+state.servings+"人分）"].concat(
+    state.week.map((d,i)=>DAYS[i]+"曜："+dishById(d.id).name+"（約"+dishById(d.id).min+"分）"));
+  copyText(lines.join("\n"),"献立をコピーしました");
+});
+$("copyShop").addEventListener("click",()=>{
+  const lines=["買い物リスト（"+state.servings+"人分）"];
+  for(const g of shoppingList()){lines.push("【"+g.cat+"】");for(const it of g.items)lines.push("・"+it.name+"（"+it.days+"日分）");}
+  copyText(lines.join("\n"),"買い物リストをコピーしました");
+});
+$("saveWeek").addEventListener("click",()=>{
+  const now=new Date();
+  const date=now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate();
+  state.history.unshift({date,names:state.week.map(d=>dishById(d.id).name)});
+  state.history=state.history.slice(0,30);
+  save();render();toast("この週を帖に綴じました");
+});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("addName").value.trim();
+  if(!name){toast("料理名を入れてください");return;}
+  const ing=$("addIng").value.split(/[、,]/).map(s=>s.trim()).filter(Boolean).slice(0,10)
+    .map(n=>[n,"野菜"]);
+  state.custom.push({id:"c"+Date.now().toString(36),name,genre:$("addGenre").value,main:"肉",
+    min:Math.min(180,Math.max(5,+$("addMin").value||30)),ing:ing.length?ing:[["材料メモなし","乾物調味"]]});
+  save();e.target.reset();$("addMin").value=30;render();
+  toast("「"+name+"」を定番に加えました");
+});
+render();
+</script>
+</body>
+</html>
