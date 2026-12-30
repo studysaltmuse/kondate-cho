@@ -33,14 +33,14 @@ h1 .en{display:block;font-size:12px;letter-spacing:.34em;color:var(--muted);font
 .rank b{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:20px;display:block;letter-spacing:.1em}
 .rank span{font-size:12px;font-variant-numeric:tabular-nums}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
-button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;transition:transform .12s ease,background-color .12s ease}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px;padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;transition:transform .12s ease,background-color .12s ease}
 button:hover{background:var(--paper2)}
 button:active{transform:scale(.97)}
 button.primary{background:var(--persimmon);border-color:var(--persimmon-d);color:#fff8ef}
 button.primary:hover{background:var(--persimmon-d)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
 label.serv{display:flex;gap:8px;align-items:center;font-weight:700}
-select,input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 10px}
+select,input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 10px}
 .stats{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:18px;align-items:start}
 @media(max-width:840px){.layout{grid-template-columns:1fr}}
@@ -57,7 +57,7 @@ select,input[type=text],input[type=number]{font:inherit;font-size:16px;min-heigh
 .tag.genre{color:var(--green);border-color:#b9cdbd}
 .ing{color:var(--muted);font-size:14px;margin:0 0 10px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
-.actions button{min-height:44px;padding:7px 12px;font-size:14px}
+.actions button{min-height:48px;padding:7px 12px;font-size:14px}
 .actions button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#f2f7f0}
 .actions button.fav[aria-pressed=true]{background:var(--mustard);border-color:var(--mustard);color:#fffaf0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
@@ -65,14 +65,14 @@ select,input[type=text],input[type=number]{font:inherit;font-size:16px;min-heigh
 .panel p.note{color:var(--muted);font-size:13px;margin:0 0 10px}
 .shop-group{margin:10px 0}
 .shop-group h3{font-size:13px;letter-spacing:.18em;color:var(--persimmon-d);margin:0 0 4px}
-.shop-item{display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px dotted var(--line);cursor:pointer;min-height:40px}
+.shop-item{display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px dotted var(--line);cursor:pointer;min-height:48px}
 .shop-item input{width:20px;height:20px;accent-color:var(--green);flex:none}
 .shop-item.done span{text-decoration:line-through;color:var(--muted)}
 .shop-item em{margin-left:auto;font-style:normal;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .tag.fridge{color:var(--green);border-color:#b9cdbd;background:#eef4ec}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid #b9cdbd;background:#eef4ec;color:var(--green);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;font-weight:700}
-.chip button{min-height:32px;min-width:32px;padding:0 6px;border:0;background:transparent;color:inherit;border-radius:999px}
+.chip{display:inline-flex;align-items:center;gap:2px;min-height:48px;border:1px solid #b9cdbd;background:#eef4ec;color:var(--green);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;font-weight:700}
+.chip button{min-height:48px;min-width:48px;padding:0 6px;border:0;background:transparent;color:inherit;border-radius:999px}
 .shop-item.have span{color:var(--muted)}
 .have-badge{font-size:11px;font-weight:800;color:var(--green);border:1px solid #b9cdbd;border-radius:999px;padding:1px 7px;white-space:nowrap}
 .empty{color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center}
@@ -207,22 +207,53 @@ const $=id=>document.getElementById(id);
 let toastTimer=0;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 
-function validState(s){
-  return s&&typeof s==="object"&&Array.isArray(s.week)&&s.week.length===7&&
-    s.week.every(d=>d&&typeof d.id==="string")&&
-    Array.isArray(s.custom)&&Array.isArray(s.history)&&Array.isArray(s.favs)&&
-    typeof s.cookedTotal==="number"&&typeof s.servings==="number";
+const GENRES=["和","洋","中","麺","鍋","丼"];
+const MAINS=["肉","魚","卵豆腐","野菜"];
+const CATS=["肉魚","野菜","卵乳","主食","乾物調味"];
+function strList(a,max,len){
+  if(!Array.isArray(a))return [];
+  return [...new Set(a.filter(x=>typeof x==="string").map(x=>x.trim().slice(0,len)).filter(Boolean))].slice(0,max);
+}
+function sanitizeDish(d){
+  if(!d||typeof d!=="object"||typeof d.id!=="string"||!d.id||typeof d.name!=="string"||!d.name.trim())return null;
+  const ing=Array.isArray(d.ing)?d.ing.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim())
+    .map(x=>[x[0].trim().slice(0,30),CATS.includes(x[1])?x[1]:"野菜"]).slice(0,10):[];
+  return {id:d.id.slice(0,40),name:d.name.trim().slice(0,30),
+    genre:GENRES.includes(d.genre)?d.genre:"和",main:MAINS.includes(d.main)?d.main:"野菜",
+    min:Number.isFinite(d.min)?Math.min(180,Math.max(5,Math.round(d.min))):30,
+    ing:ing.length?ing:[["材料メモなし","乾物調味"]]};
+}
+/* 保存データは壊れている前提で読む。要素まで型を見て、使える部分だけ残す */
+function sanitizeState(s){
+  if(!s||typeof s!=="object"||Array.isArray(s))return null;
+  const seen=new Set();
+  const custom=(Array.isArray(s.custom)?s.custom:[]).map(sanitizeDish)
+    .filter(d=>d&&!seen.has(d.id)&&seen.add(d.id)).slice(0,60);
+  const week=Array.isArray(s.week)&&s.week.length===7&&s.week.every(d=>d&&typeof d.id==="string")
+    ?s.week.map(d=>({id:d.id,locked:!!d.locked,cooked:!!d.cooked})):[];
+  const history=(Array.isArray(s.history)?s.history:[])
+    .filter(h=>h&&typeof h.date==="string"&&Array.isArray(h.names))
+    .map(h=>({date:h.date.slice(0,20),names:h.names.filter(x=>typeof x==="string").map(x=>x.slice(0,40)).slice(0,7)}))
+    .filter(h=>h.names.length).slice(0,30);
+  return {week,custom,history,favs:strList(s.favs,100,40),
+    cookedTotal:Number.isFinite(s.cookedTotal)?Math.min(100000,Math.max(0,Math.floor(s.cookedTotal))):0,
+    servings:[1,2,3,4].includes(s.servings)?s.servings:2,
+    bought:strList(s.bought,200,30),fridge:strList(s.fridge,20,20)};
 }
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(validState(s))return s;}catch(e){}
-  return null;
+  try{return sanitizeState(JSON.parse(localStorage.getItem(KEY)));}catch(e){return null;}
 }
 let state=load()||{week:[],custom:[],history:[],favs:[],cookedTotal:0,servings:2,bought:[],fridge:[]};
-if(!Array.isArray(state.bought))state.bought=[];
-state.fridge=Array.isArray(state.fridge)?[...new Set(state.fridge.filter(x=>typeof x==="string").map(x=>x.trim().slice(0,20)).filter(Boolean))].slice(0,20):[];
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(state));}
-  catch(e){toast("保存できませんでした（ブラウザの空き容量を確認してください）");}
+  try{localStorage.setItem(KEY,JSON.stringify(state));return true;}
+  catch(e){return false;}
+}
+/* 変更は保存できて初めて確定。失敗したら表示ごと元に戻し、成功したふりをしない */
+function commit(mutate){
+  const before=JSON.stringify(state);
+  mutate();
+  if(!save()){state=JSON.parse(before);render();toast("保存できませんでした（空き容量を確認してください）。変更は戻しました");return false;}
+  render();return true;
 }
 function pool(){return DISHES.concat(state.custom);}
 function dishById(id){return pool().find(d=>d.id===id)||DISHES[0];}
@@ -261,16 +292,24 @@ function composeWeek(fixed){
     }
     if(ok)return week;
   }
-  return DISHES.slice(0,7).map(d=>d.id);
+  const week=[];const used=new Set();
+  for(let i=0;i<7;i++){
+    if(fixed&&fixed[i]&&!used.has(fixed[i])){week.push(fixed[i]);used.add(fixed[i]);continue;}
+    const pick=all.find(d=>!used.has(d.id))||all[0];
+    week.push(pick.id);used.add(pick.id);
+  }
+  return week;
 }
 function rerollDay(i){
   const prev=i>0?dishById(state.week[i-1].id):null;
   const next=i<6?dishById(state.week[i+1].id):null;
   const used=new Set(state.week.map(d=>d.id));
-  const cand=pool().filter(d=>!used.has(d.id)&&(!prev||d.genre!==prev.genre)&&(!next||d.genre!==next.genre));
+  const mainCount={};
+  state.week.forEach((d,j)=>{if(j!==i){const m=dishById(d.id).main;mainCount[m]=(mainCount[m]||0)+1;}});
+  const cand=pool().filter(d=>!used.has(d.id)&&(!prev||d.genre!==prev.genre)&&(!next||d.genre!==next.genre)&&(mainCount[d.main]||0)<3);
   if(!cand.length){toast("引き直せる料理が残っていません");return;}
-  state.week[i]={id:weightedPick(cand).id,locked:false,cooked:false};
-  state.bought=[];save();render();
+  const pick=weightedPick(cand);
+  commit(()=>{state.week[i]={id:pick.id,locked:false,cooked:false};state.bought=[];});
 }
 function ensureWeek(){
   if(state.week.length!==7||state.week.some(d=>!pool().some(p=>p.id===d.id))){
@@ -336,31 +375,32 @@ $("week").addEventListener("click",e=>{
   const btn=e.target.closest("button[data-act]");if(!btn)return;
   const i=+btn.dataset.i,act=btn.dataset.act,day=state.week[i];
   if(act==="reroll")rerollDay(i);
-  else if(act==="lock"){day.locked=!day.locked;save();render();}
+  else if(act==="lock")commit(()=>{state.week[i].locked=!state.week[i].locked;});
   else if(act==="fav"){
-    const id=day.id;
-    state.favs=state.favs.includes(id)?state.favs.filter(x=>x!==id):state.favs.concat(id);
-    save();render();toast(state.favs.includes(id)?"定番に加えました":"定番から外しました");
+    const id=day.id,adding=!state.favs.includes(id);
+    if(commit(()=>{state.favs=adding?state.favs.concat(id):state.favs.filter(x=>x!==id);}))
+      toast(adding?"定番に加えました":"定番から外しました");
   }
   else if(act==="cooked"){
-    day.cooked=!day.cooked;
-    state.cookedTotal=Math.max(0,state.cookedTotal+(day.cooked?1:-1));
-    save();render();
-    if(day.cooked)toast("おつかれさま。位は「"+rankOf(state.cookedTotal)+"」です");
+    const nowCooked=!day.cooked;
+    if(commit(()=>{state.week[i].cooked=nowCooked;
+      state.cookedTotal=Math.max(0,state.cookedTotal+(nowCooked?1:-1));})&&nowCooked)
+      toast("おつかれさま。位は「"+rankOf(state.cookedTotal)+"」です");
   }
 });
 $("shop").addEventListener("change",e=>{
   const name=e.target.dataset&&e.target.dataset.buy;if(!name)return;
-  state.bought=e.target.checked?state.bought.concat(name):state.bought.filter(x=>x!==name);
-  save();render();
+  const checked=e.target.checked;
+  commit(()=>{state.bought=checked?state.bought.concat(name):state.bought.filter(x=>x!==name);});
 });
 $("regen").addEventListener("click",()=>{
   const fixed=state.week.map(d=>d.locked?d.id:null);
   const ids=composeWeek(fixed);
-  state.week=ids.map((id,i)=>({id,locked:!!fixed[i],cooked:fixed[i]?state.week[i].cooked:false}));
-  state.bought=[];save();render();toast("新しい1週間を編みました");
+  const cooked=state.week.map(d=>d.cooked);
+  if(commit(()=>{state.week=ids.map((id,i)=>({id,locked:!!fixed[i],cooked:fixed[i]?cooked[i]:false}));state.bought=[];}))
+    toast("新しい1週間を編みました");
 });
-$("servings").addEventListener("change",e=>{state.servings=+e.target.value;save();});
+$("servings").addEventListener("change",e=>{const v=+e.target.value;commit(()=>{state.servings=v;});});
 async function copyText(text,msg){
   try{await navigator.clipboard.writeText(text);toast(msg);}
   catch(e){toast("コピーできませんでした");}
@@ -378,9 +418,9 @@ $("copyShop").addEventListener("click",()=>{
 $("saveWeek").addEventListener("click",()=>{
   const now=new Date();
   const date=now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate();
-  state.history.unshift({date,names:state.week.map(d=>dishById(d.id).name)});
-  state.history=state.history.slice(0,30);
-  save();render();toast("この週を帖に綴じました");
+  const names=state.week.map(d=>dishById(d.id).name);
+  if(commit(()=>{state.history=[{date,names}].concat(state.history).slice(0,30);}))
+    toast("この週を帖に綴じました");
 });
 $("addForm").addEventListener("submit",e=>{
   e.preventDefault();
@@ -388,24 +428,29 @@ $("addForm").addEventListener("submit",e=>{
   if(!name){toast("料理名を入れてください");return;}
   const ing=$("addIng").value.split(/[、,]/).map(s=>s.trim()).filter(Boolean).slice(0,10)
     .map(n=>[n,"野菜"]);
-  state.custom.push({id:"c"+Date.now().toString(36),name,genre:$("addGenre").value,main:$("addMain").value,
-    min:Math.min(180,Math.max(5,+$("addMin").value||30)),ing:ing.length?ing:[["材料メモなし","乾物調味"]]});
-  save();e.target.reset();$("addMin").value=30;render();
-  toast("「"+name+"」を定番に加えました");
+  if(state.custom.length>=60){toast("自作の定番は60品までです");return;}
+  if(pool().some(d=>d.name===name)){toast("同じ名前の料理がすでにあります");return;}
+  const dish={id:"c"+Date.now().toString(36),name,genre:$("addGenre").value,main:$("addMain").value,
+    min:Math.min(180,Math.max(5,+$("addMin").value||30)),ing:ing.length?ing:[["材料メモなし","乾物調味"]]};
+  if(commit(()=>{state.custom=state.custom.concat(dish);})){
+    e.target.reset();$("addMin").value=30;
+    toast("「"+name+"」を定番に加えました");
+  }
 });
 $("fridgeForm").addEventListener("submit",e=>{
   e.preventDefault();
   const terms=$("fridgeInput").value.split(/[、,\s]+/).map(x=>x.trim().slice(0,20)).filter(Boolean);
   if(!terms.length){toast("食材を入れてください");return;}
   const before=state.fridge.length;
-  state.fridge=[...new Set(state.fridge.concat(terms))].slice(0,20);
-  save();e.target.reset();render();
-  toast(state.fridge.length>before?"冷蔵庫に加えました。編み直すと優先されます":"すでに登録されています");
+  if(commit(()=>{state.fridge=[...new Set(state.fridge.concat(terms))].slice(0,20);})){
+    e.target.reset();
+    toast(state.fridge.length>before?"冷蔵庫に加えました。編み直すと優先されます":"すでに登録されています");
+  }
 });
 $("fridgeChips").addEventListener("click",e=>{
   const btn=e.target.closest("button[data-fridge-del]");if(!btn)return;
-  state.fridge=state.fridge.filter(t=>t!==btn.dataset.fridgeDel);
-  save();render();
+  const term=btn.dataset.fridgeDel;
+  commit(()=>{state.fridge=state.fridge.filter(t=>t!==term);});
 });
 $("fridgeRegen").addEventListener("click",()=>$("regen").click());
 render();
